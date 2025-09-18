@@ -1,6 +1,8 @@
 # Add MOSQITO to the Python path
 import os
 import sys
+import traceback
+
 sys.path.append('..')
 
 # Import numpy
@@ -445,12 +447,24 @@ def main():
                     #     json.dump(results, json_file, indent=4)
 
                     # logger.info(f"Metrics saved to JSON: {json_output_path}")
+                    try:
+                        with open(json_output_path, 'w', encoding='utf-8') as json_file:
+                            json.dump(to_jsonable(results), json_file, indent=4, ensure_ascii=False)
+                            logger.info(f"Metrics saved to JSON: {json_output_path}")
 
-                    with open(json_output_path, 'w', encoding='utf-8') as json_file:
-                        json.dump(to_jsonable(results), json_file, indent=4, ensure_ascii=False)
+                    except Exception as e:
+                        logger.ERROR(f"Could not save results to json: {e}")
+                        logger.ERROR(f"{traceback.format_exc()}")
 
-                    logger.info(f"Metrics saved to JSON: {json_output_path}")
 
+
+    try:
+        phase_folder = folder_path.replace("3-Medidas","5-Resultados")
+        combine_jsons(len(mision_folders),phase_folder)
+        logger.info(f"Combined metrics JSON saved to: {phase_folder}")
+    except Exception as e:
+        logger.ERROR(f"Could not combine the results to JSON: {e}")
+        logger.ERROR(f"{traceback.format_exc()}")
 
 
 
